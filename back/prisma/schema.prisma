@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "./src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id               Int           @id @default(autoincrement())
+  role             RoleEnum      @default(FOLLOWER)
+  lastName         String        @db.VarChar(31)
+  firstName        String        @db.VarChar(31)
+  birthDate        DateTime
+  email            String        @unique @db.VarChar(255)
+  password         String        @db.VarChar(320)
+  profilePictureId Int?
+  mediaId          Int?
+  height           Int?
+  weight           Int?
+  bio              String?
+  position         PositionEnum?
+  notes            String?       @db.VarChar(255)
+
+  //le refreshToken servira plus tard pour la révocation (ban)
+  refreshToken String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  teams            TeamMember[]
+  clubEvntsCreated ClubEvnt[]
+}
+
+model ClubEvnt {
+  id        Int      @id @default(autoincrement())
+  creatorId Int
+  type      TypeEnum
+  address   String   @db.VarChar(64)
+  startDate DateTime
+  endDate   DateTime
+  title     String   @db.VarChar(64)
+  teamId    Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creator User         @relation(fields: [creatorId], references: [id])
+  team    TeamMember[]
+}
+
+model TeamMember {
+  clubEvntId Int
+  userId     Int
+  position   PositionEnum
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  player    User     @relation(fields: [userId], references: [id])
+  clubEvnts ClubEvnt @relation(fields: [clubEvntId], references: [id])
+
+  @@id([userId, clubEvntId])
+}
+
+// =================================  ENUMs  =============================
+
+enum TypeEnum {
+  PRACTICE
+  MATCH
+}
+
+enum RoleEnum {
+  FOLLOWER
+  PLAYER
+  COACH
+}
+
+enum PositionEnum {
+  PLACEHOLDER1
+  PLACEHOLDER2
+}

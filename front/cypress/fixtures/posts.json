@@ -1,0 +1,5 @@
+[
+  { "userId": 1, "id": 1, "title": "Premier post de test", "body": "Corps du premier post de test." },
+  { "userId": 1, "id": 2, "title": "Deuxieme post de test", "body": "Corps du deuxieme post de test." },
+  { "userId": 2, "id": 3, "title": "Troisieme post de test", "body": "Corps du troisieme post de test." }
+]
